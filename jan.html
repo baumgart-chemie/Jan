@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungen · Mathe</title>
+<style>
+:root{
+  --bg:#14171a; --panel:#1b1f23; --panel-alt:#20252a; --raise:#262c32;
+  --line:#31383e; --line-soft:#262c31;
+  --text:#e7e4dd; --text-dim:#9aa2a9; --text-faint:#5f6870;
+  --amber:#ffb454; --amber-dim:#8a6535;
+  --teal:#4fd1c5; --teal-dim:#2c5b56;
+  --radius:3px;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace;}
+h1,h2,h3{font-weight:600; margin:0;}
+
+/* header – wie Simulation „Gaschromatograph“ */
+header{
+  padding:22px 28px 18px; border-bottom:1px solid var(--line);
+  display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+}
+header h1{font-size:20px; letter-spacing:.2px;}
+header .tag{color:var(--text-dim); font-size:13.5px;}
+
+/* QR-Code zur Startseite */
+.qr-btn{
+  margin-left:auto; align-self:center; display:flex; align-items:center; gap:7px;
+  background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:2px 8px 2px 2px;
+  color:var(--text-dim); font:inherit; font-size:10px; line-height:1.2; text-align:left; cursor:pointer;
+}
+.qr-btn:hover{border-color:var(--teal); color:var(--text);}
+.qr-btn:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+.qr-btn .qr-svg{width:30px; height:30px; display:block; border-radius:2px;}
+.qr-btn b{display:block; color:var(--text); font-weight:600; font-size:10.5px;}
+.qr-modal{display:none; position:fixed; inset:0; z-index:100; background:rgba(8,10,12,.82); align-items:center; justify-content:center; padding:20px;}
+.qr-modal.open{display:flex;}
+.qr-box{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:22px 24px 20px; text-align:center; max-width:94vw;}
+.qr-box .qr-svg{width:min(62vh,80vw,520px); height:auto; display:block; margin:0 auto; border-radius:4px;}
+.qr-box .qr-url{font-family:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace; font-size:clamp(16px,2.6vw,26px); color:var(--text); margin:16px 0 4px; word-break:break-all;}
+.qr-box .qr-hint{font-size:13px; color:var(--text-dim); margin:0 0 14px;}
+.qr-close{background:var(--panel-alt); border:1px solid var(--line); color:var(--text); border-radius:var(--radius); padding:8px 18px; font:inherit; font-size:13px; cursor:pointer;}
+.qr-close:hover{border-color:var(--text-faint);}
+@media (max-width:600px){ .qr-btn span{display:none;} .qr-btn{padding:4px;} }
+
+/* Rubrik-Navigation als Tabs */
+nav{
+  position:sticky; top:0; z-index:10; background:var(--bg);
+  display:flex; gap:2px; flex-wrap:wrap; padding:0 28px;
+  border-bottom:1px solid var(--line);
+}
+nav a{
+  color:var(--text-dim); font-size:13px; padding:10px 4px; margin-right:22px;
+  text-decoration:none; border-bottom:2px solid transparent; font-weight:500;
+}
+nav a:hover{color:var(--text);}
+nav a.active{color:var(--text); border-bottom-color:var(--amber);}
+
+main{max-width:1100px; padding:24px 28px 60px;}
+
+section.block{margin-bottom:30px; scroll-margin-top:56px;}
+.block h2{
+  font-size:12.5px; color:var(--text-dim); font-weight:600; letter-spacing:.2px;
+  padding-bottom:8px; border-bottom:1px solid var(--line-soft); margin-bottom:14px;
+  display:flex; align-items:center; gap:10px;
+}
+.block h2 .kurz{
+  font-family:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace; font-size:11.5px; color:var(--amber);
+  border:1px solid var(--amber-dim); border-radius:var(--radius); padding:1px 7px;
+}
+
+.grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));}
+.tile{
+  display:block; text-decoration:none; color:inherit;
+  background:var(--panel); border:1px solid var(--line); border-radius:4px;
+  padding:14px 16px; transition:border-color .15s, background .15s;
+}
+.tile:hover{border-color:var(--teal); background:var(--panel-alt);}
+.tile h3{font-size:14.5px; color:var(--text); margin-bottom:4px; display:flex; align-items:center; gap:8px;}
+.tile h3 .nr{
+  font-family:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace; font-size:11.5px; font-weight:600; color:var(--teal);
+  border:1px solid var(--teal-dim); border-radius:var(--radius); min-width:22px; padding:1px 5px;
+  text-align:center; flex:none;
+}
+.tile p{margin:0; font-size:13px; color:var(--text-dim); line-height:1.55;}
+.tile .open{display:inline-block; margin-top:10px; font-size:12.5px; color:var(--teal); border-bottom:1px solid var(--teal-dim);}
+.tile:hover .open{border-bottom-color:var(--teal);}
+
+.empty{
+  color:var(--text-faint); font-size:13px; padding:14px 16px;
+  border:1px dashed var(--line); border-radius:4px; background:transparent;
+}
+
+footer{padding:16px 28px 30px; color:var(--text-faint); font-size:11.5px; border-top:1px solid var(--line-soft);}
+footer a{color:var(--text-dim); text-decoration:none; border-bottom:1px solid var(--line);}
+footer a:hover{color:var(--text); border-bottom-color:var(--text-dim);}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:var(--line); border-radius:5px;}
+@media (max-width:600px){
+  header, main, footer{padding-left:16px; padding-right:16px;}
+  nav{padding:0 16px;}
+  nav a{margin-right:14px;}
+}
+.tile p.meta{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:baseline; font-size:12px;}
+.tile .ver{font-family:ui-monospace,'Cascadia Mono',Consolas,Menlo,monospace; font-size:11px; color:var(--amber); border:1px solid var(--amber-dim); border-radius:var(--radius); padding:0 6px;}
+.tile .neu{color:var(--teal);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Übungen</h1>
+  <span class="tag">Interaktive Übungen mit Lösungswegen</span>
+  <button type="button" class="qr-btn" id="qrBtn" aria-haspopup="dialog" title="QR-Code vergrößern">
+    <svg class="qr-svg" viewBox="0 0 37 37" role="img" aria-label="QR-Code: https://baumgart-chemie.github.io/Jan/jan.html" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M4 4h7v1h-7zM14 4h1v1h-1zM16 4h2v1h-2zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM17 5h4v1h-4zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h3v1h-3zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM20 8h5v1h-5zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h5v1h-5zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM13 11h3v1h-3zM18 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM4 12h5v1h-5zM10 12h4v1h-4zM15 12h1v1h-1zM17 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM22 13h7v1h-7zM32 13h1v1h-1zM9 14h2v1h-2zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h3v1h-3zM24 14h1v1h-1zM27 14h2v1h-2zM4 15h1v1h-1zM7 15h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM26 15h2v1h-2zM29 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h3v1h-3zM21 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM21 17h8v1h-8zM32 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h7v1h-7zM19 18h2v1h-2zM22 18h1v1h-1zM25 18h1v1h-1zM27 18h4v1h-4zM6 19h4v1h-4zM12 19h4v1h-4zM18 19h1v1h-1zM20 19h1v1h-1zM27 19h2v1h-2zM31 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h5v1h-5zM21 20h1v1h-1zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h1v1h-1zM23 21h2v1h-2zM26 21h3v1h-3zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM16 22h5v1h-5zM24 22h2v1h-2zM27 22h2v1h-2zM30 22h1v1h-1zM4 23h1v1h-1zM9 23h1v1h-1zM13 23h2v1h-2zM19 23h1v1h-1zM22 23h2v1h-2zM25 23h2v1h-2zM28 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM7 24h1v1h-1zM9 24h3v1h-3zM15 24h3v1h-3zM21 24h1v1h-1zM24 24h5v1h-5zM30 24h3v1h-3zM12 25h1v1h-1zM14 25h2v1h-2zM17 25h1v1h-1zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM20 27h1v1h-1zM22 27h3v1h-3zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h4v1h-4zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM23 29h1v1h-1zM29 29h4v1h-4zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM23 30h2v1h-2zM26 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM24 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h3v1h-3zM21 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z"/></svg>
+    <span><b>Auf dem Mobilgerät öffnen</b>QR-Code antippen zum Vergrößern</span>
+  </button>
+</header>
+
+<div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-label="QR-Code zur Übersicht">
+  <div class="qr-box">
+    <svg class="qr-svg" viewBox="0 0 37 37" role="img" aria-label="QR-Code: https://baumgart-chemie.github.io/Jan/jan.html" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path fill="#000" d="M4 4h7v1h-7zM14 4h1v1h-1zM16 4h2v1h-2zM20 4h1v1h-1zM22 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM17 5h4v1h-4zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM16 7h2v1h-2zM19 7h1v1h-1zM21 7h3v1h-3zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM20 8h5v1h-5zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h5v1h-5zM21 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM13 11h3v1h-3zM18 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM4 12h5v1h-5zM10 12h4v1h-4zM15 12h1v1h-1zM17 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h2v1h-2zM19 13h2v1h-2zM22 13h7v1h-7zM32 13h1v1h-1zM9 14h2v1h-2zM12 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h3v1h-3zM24 14h1v1h-1zM27 14h2v1h-2zM4 15h1v1h-1zM7 15h1v1h-1zM12 15h1v1h-1zM16 15h1v1h-1zM20 15h1v1h-1zM24 15h1v1h-1zM26 15h2v1h-2zM29 15h1v1h-1zM31 15h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM12 16h3v1h-3zM16 16h3v1h-3zM21 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM6 17h1v1h-1zM8 17h1v1h-1zM21 17h8v1h-8zM32 17h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h7v1h-7zM19 18h2v1h-2zM22 18h1v1h-1zM25 18h1v1h-1zM27 18h4v1h-4zM6 19h4v1h-4zM12 19h4v1h-4zM18 19h1v1h-1zM20 19h1v1h-1zM27 19h2v1h-2zM31 19h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h3v1h-3zM14 20h5v1h-5zM21 20h1v1h-1zM23 20h1v1h-1zM27 20h1v1h-1zM29 20h2v1h-2zM4 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h2v1h-2zM16 21h2v1h-2zM20 21h1v1h-1zM23 21h2v1h-2zM26 21h3v1h-3zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM16 22h5v1h-5zM24 22h2v1h-2zM27 22h2v1h-2zM30 22h1v1h-1zM4 23h1v1h-1zM9 23h1v1h-1zM13 23h2v1h-2zM19 23h1v1h-1zM22 23h2v1h-2zM25 23h2v1h-2zM28 23h1v1h-1zM31 23h1v1h-1zM4 24h1v1h-1zM7 24h1v1h-1zM9 24h3v1h-3zM15 24h3v1h-3zM21 24h1v1h-1zM24 24h5v1h-5zM30 24h3v1h-3zM12 25h1v1h-1zM14 25h2v1h-2zM17 25h1v1h-1zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h3v1h-3zM17 26h3v1h-3zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM20 27h1v1h-1zM22 27h3v1h-3zM28 27h1v1h-1zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h2v1h-2zM15 28h4v1h-4zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h1v1h-1zM32 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h2v1h-2zM17 29h1v1h-1zM23 29h1v1h-1zM29 29h4v1h-4zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM19 30h1v1h-1zM23 30h2v1h-2zM26 30h6v1h-6zM4 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM24 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h3v1h-3zM21 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1z"/></svg>
+    <p class="qr-url">baumgart-chemie.github.io/Jan/jan.html</p>
+    <p class="qr-hint">Mit der Kamera scannen, um die Übungen auf dem eigenen Gerät zu öffnen.</p>
+    <button type="button" class="qr-close" id="qrClose">Schließen</button>
+  </div>
+</div>
+
+<nav id="nav"></nav>
+
+<main id="inhalt"></main>
+
+<footer>Bastian Baumgart – Interaktive Übungen · <a href="impressum.html#impressum">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></footer>
+
+<script>
+/* ============================================================
+   INHALTE PFLEGEN
+   Neue Einträge einfach in das passende "eintraege"-Array
+   schreiben. Die Nummerierung pro Rubrik ergibt sich automatisch
+   aus der Reihenfolge im Array. Format:
+   { titel: "…", beschreibung: "…", link: "Ordner/datei.html" }
+   Optional: version: "2.0" (Versionsnummer auf der Kachel)
+             neu: "…"       (kurzer Hinweis auf die letzte Änderung)
+   ============================================================ */
+const rubriken = [
+  { id: "mathe", kurz: "MA", titel: "Mathe", eintraege: [
+      {
+        titel: "Kreis- und Körperberechnungen (Übung)",
+        beschreibung: "Umfang und Flächeninhalt des Kreises, Kreisring, Kreisausschnitt und Kreisbogen, Oberfläche und Volumen des Zylinders, Hohlzylinder, Masse mit der Dichte und zusammengesetzte Körper – jeder Teilschritt mit Prüfung, zuschaltbare Hilfen, Lösungsweg, Diagramm, Grundlagen mit Beispielen und Auswertung als PDF.",
+        link: "Mathe/10-Kreis_und_Koerper.html",
+        version: "1.0"
+      }
+  ]}
+];
+
+/* ---------- Ab hier nichts ändern ---------- */
+const nav = document.getElementById("nav");
+const main = document.getElementById("inhalt");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+rubriken.forEach(r => {
+  nav.insertAdjacentHTML("beforeend", `<a href="#${r.id}" data-id="${r.id}">${esc(r.titel)}</a>`);
+  const inhalt = r.eintraege.length
+    ? `<div class="grid">${r.eintraege.map((e, i) => `
+        <a class="tile" href="${esc(e.link)}">
+          <h3><span class="nr">${i + 1}</span>${esc(e.titel)}</h3>
+          <p>${esc(e.beschreibung || "")}</p>
+          ${e.version || e.neu ? `<p class="meta">${e.version ? `<span class="ver">V${esc(e.version)}</span>` : ""}${e.neu ? `<span class="neu">Neu: ${esc(e.neu)}</span>` : ""}</p>` : ""}
+          <span class="open">Öffnen →</span>
+        </a>`).join("")}</div>`
+    : `<div class="empty">Inhalte folgen.</div>`;
+  main.insertAdjacentHTML("beforeend", `
+    <section class="block" id="${r.id}">
+      <h2><span class="kurz">${r.kurz}</span>${esc(r.titel)}</h2>
+      ${inhalt}
+    </section>`);
+});
+
+/* QR-Code vergrößern */
+const qrModal = document.getElementById("qrModal");
+const qrOpen = () => { qrModal.classList.add("open"); document.getElementById("qrClose").focus(); };
+const qrShut = () => { qrModal.classList.remove("open"); document.getElementById("qrBtn").focus(); };
+document.getElementById("qrBtn").addEventListener("click", qrOpen);
+document.getElementById("qrClose").addEventListener("click", qrShut);
+qrModal.addEventListener("click", e => { if (e.target === qrModal) qrShut(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && qrModal.classList.contains("open")) qrShut(); });
+
+/* aktive Rubrik in der Navigation markieren */
+const links = [...nav.querySelectorAll("a")];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.dataset.id === en.target.id));
+  });
+}, { rootMargin: "-40% 0px -55% 0px" });
+document.querySelectorAll("section.block").forEach(s => obs.observe(s));
+</script>
+</body>
+</html>
